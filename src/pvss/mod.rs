@@ -1,4 +1,3 @@
-pub mod adaptive_elgamal_pvss;
 pub mod albatross;
 pub mod benchmarks;
 pub(crate) mod context;

@@ -6,7 +6,6 @@ use ark_serialize::CanonicalSerialize;
 use ark_std::{test_rng, UniformRand};
 use o1pvss::{
     pvss::{
-        adaptive_elgamal_pvss::AdaptiveElGamalPVSS as Adaptive,
         elgamal_pvss::{ElGamalPVSS as First, ElGamalPVSSParams},
         silent_setup_pvss::{SilentSetupPVSS as Second, SilentSetupPVSSParams},
     },
@@ -312,43 +311,6 @@ fn threshold_one_and_exact_domain_boundaries() {
         Second::<E>::reconstruct(&ct, &[(1, d)], &pp, &mut rng).unwrap(),
         pp.generator_t1
     );
-}
-
-#[test]
-fn adaptive_appendix_variant_preserves_split_key_interfaces() {
-    let mut rng = test_rng();
-    let (pp, keys) = Adaptive::<G>::setup(128, 3, 5, &mut rng).unwrap();
-    assert!(Adaptive::<G>::verify_setup(&pp, &pp.public_keys));
-    let secret = Fr::from(9u64);
-    let (ct, proof) = Adaptive::<G>::share(secret, &pp, &mut rng).unwrap();
-    assert!(Adaptive::<G>::verify(&ct, &proof, &pp));
-    let mut shares = vec![];
-    for id in [4, 0, 2] {
-        let (d, pi) = Adaptive::<G>::pre_recon(&ct, &proof, &keys[id].0, &pp, &mut rng).unwrap();
-        assert!(Adaptive::<G>::dec_vrf(d, &pi, &keys[id].1, &ct, &pp));
-        assert!(!Adaptive::<G>::dec_vrf(
-            d + G::generator(),
-            &pi,
-            &keys[id].1,
-            &ct,
-            &pp
-        ));
-        shares.push((id, d));
-    }
-    assert_eq!(
-        Adaptive::<G>::reconstruct(&ct, &shares, &pp, &mut rng).unwrap(),
-        pp.g * secret
-    );
-    assert!(Adaptive::<G>::reconstruct(&ct, &[shares[0]; 3], &pp, &mut rng).is_err());
-    let mut epoch = pp.clone();
-    epoch.epoch += 1;
-    assert!(!Adaptive::<G>::verify(&ct, &proof, &epoch));
-    let mut malformed = proof.clone();
-    malformed.commitments.clear();
-    assert!(!Adaptive::<G>::verify(&ct, &malformed, &pp));
-    let mut inconsistent = ct.clone();
-    inconsistent.c_2 += G::generator();
-    assert!(!Adaptive::<G>::verify(&inconsistent, &proof, &pp));
 }
 
 #[test]
