@@ -90,8 +90,8 @@ def export_paper(cases, paths, output):
 
 
 def main():
-    parser = argparse.ArgumentParser(__doc__)
-    parser.add_argument("inputs", nargs="+", type=Path)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("inputs", nargs="+", type=Path, help="measurement CSV files")
     parser.add_argument("--paper-data", type=Path, help="export the four-scheme n=256 CSV and provenance JSON")
     args = parser.parse_args()
     cases = load(args.inputs)
