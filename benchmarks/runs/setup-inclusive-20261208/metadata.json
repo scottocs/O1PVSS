@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-08",
+  "cpu": "Apple M4",
+  "os": "macOS 26.5.2",
+  "rustc": "1.98.0 (88d9e12ae 2026-08-18)",
+  "runs_per_case": 11,
+  "committee_size": 64,
+  "public_setup_audit_max_n": 8,
+  "cases": 19,
+  "checked_instances": 209,
+  "commands": [
+    "target/release/communication_benchmark 8 16 32 64 128 256 --schemes dhpvss,I,II --runs 11",
+    "target/release/communication_benchmark 256 --schemes illusi --runs 11"
+  ],
+  "sha256": "4ef59fa3fbe865e29b7143091c9177eb3b088d4732c906274562cc3f55f7428b"
+}
